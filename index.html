@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>尾数计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #3498db;
+            font-size: 16px;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 18px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-clear {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #e8f4fc 0%, #d4e9f7 100%);
+            border-radius: 15px;
+            border-left: 5px solid #3498db;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .result-value {
+            font-size: 32px;
+            font-weight: 700;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-value.positive {
+            color: #e74c3c;
+        }
+        
+        .result-value.negative {
+            color: #27ae60;
+        }
+        
+        .result-value.zero {
+            color: #7f8c8d;
+        }
+        
+        .explanation {
+            margin-top: 20px;
+            line-height: 1.8;
+            color: #555;
+        }
+        
+        .explanation ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .explanation li {
+            margin-bottom: 8px;
+        }
+        
+        .explanation strong {
+            color: #2c3e50;
+        }
+        
+        .suggestion {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff8e1;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .suggestion strong {
+            color: #f57c00;
+        }
+        
+        .note {
+            margin-top: 15px;
+            padding: 12px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #1976d2;
+            text-align: center;
+        }
+        
+        .history {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .history.show {
+            display: block;
+        }
+        
+        .history h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .history-item {
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .history-item .time {
+            color: #999;
+            font-size: 12px;
+            float: right;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .result-value {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 尾数计算器</h1>
+        <p class="subtitle">出库计划调整计算工具</p>
+        
+        <form id="calculatorForm">
+            <div class="form-group">
+                <label for="planned">原计划数量：</label>
+                <input type="number" id="planned" name="planned" min="0" placeholder="请输入原计划数量" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="shipped">已出库数量：</label>
+                <input type="number" id="shipped" name="shipped" min="0" placeholder="请输入已出库数量" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="toShip">需要出库数量：</label>
+                <input type="number" id="toShip" name="toShip" min="0" placeholder="请输入需要出库数量" required>
+            </div>
+            
+            <button type="submit" class="btn">计算计划调整量</button>
+            <button type="button" class="btn btn-clear" onclick="clearForm()">清空重置</button>
+        </form>
+        
+        <div id="result" class="result">
+            <h3>计算结果：</h3>
+            <div id="resultValue" class="result-value"></div>
+            
+            <div class="explanation">
+                <p><strong>计算说明：</strong></p>
+                <ul id="explanationList"></ul>
+            </div>
+            
+            <div id="suggestion" class="suggestion"></div>
+            
+            <div class="note">
+                💡 提示：正数(+)表示需要增加计划量，负数(-)表示可以减少计划量
+            </div>
+        </div>
+        
+        <div id="history" class="history">
+            <h4>📝 计算历史</h4>
+            <div id="historyList"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 计算历史记录
+        let calculationHistory = [];
+        
+        // 从本地存储加载历史记录
+        function loadHistory() {
+            const saved = localStorage.getItem('tailCalculatorHistory');
+            if (saved) {
+                calculationHistory = JSON.parse(saved);
+                updateHistoryDisplay();
+            }
+        }
+        
+        // 保存历史记录到本地存储
+        function saveHistory() {
+            localStorage.setItem('tailCalculatorHistory', JSON.stringify(calculationHistory));
+        }
+        
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+            const historyDiv = document.getElementById('history');
+            const historyList = document.getElementById('historyList');
+            
+            if (calculationHistory.length === 0) {
+                historyDiv.classList.remove('show');
+                return;
+            }
+            
+            historyDiv.classList.add('show');
+            historyList.innerHTML = '';
+            
+            // 只显示最近10条
+            const recentHistory = calculationHistory.slice(-10).reverse();
+            
+            recentHistory.forEach((item, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div>
+                        <strong>调整量：${formatAdjustment(item.adjustment)}</strong><br>
+                        原计划: ${item.planned} | 已出库: ${item.shipped} | 需出库: ${item.toShip}
+                    </div>
+                    <span class="time">${item.time}</span>
+                `;
+                historyList.appendChild(historyItem);
+            });
+        }
+        
+        // 格式化调整量
+        function formatAdjustment(adjustment) {
+            if (adjustment > 0) {
+                return `<span style="color: #e74c3c;">+${adjustment}</span>`;
+            } else if (adjustment < 0) {
+                return `<span style="color: #27ae60;">${adjustment}</span>`;
+            } else {
+                return `<span style="color: #7f8c8d;">0</span>`;
+            }
+        }
+        
+        // 清空表单
+        function clearForm() {
+            document.getElementById('calculatorForm').reset();
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('planned').focus();
+        }
+        
+        // 计算函数
+        function calculate() {
+            const planned = parseInt(document.getElementById('planned').value) || 0;
+            const shipped = parseInt(document.getElementById('shipped').value) || 0;
+            const toShip = parseInt(document.getElementById('toShip').value) || 0;
+            
+            // 计算
+            const requiredTotal = shipped + toShip;
+            const adjustment = requiredTotal - planned;
+            
+            // 显示结果
+            showResult(planned, shipped, toShip, adjustment);
+            
+            // 保存到历史记录
+            const historyItem = {
+                planned: planned,
+                shipped: shipped,
+                toShip: toShip,
+                adjustment: adjustment,
+                time: new Date().toLocaleString('zh-CN')
+            };
+            calculationHistory.push(historyItem);
+            if (calculationHistory.length > 50) {
+                calculationHistory = calculationHistory.slice(-50); // 只保留最近50条
+            }
+            saveHistory();
+            updateHistoryDisplay();
+        }
+        
+        // 显示结果
+        function showResult(planned, shipped, toShip, adjustment) {
+            const resultDiv = document.getElementById('result');
+            const resultValue = document.getElementById('resultValue');
+            const explanationList = document.getElementById('explanationList');
+            const suggestion = document.getElementById('suggestion');
+            
+            // 设置调整量显示
+            resultValue.textContent = adjustment >= 0 ? `+${adjustment}` : `${adjustment}`;
+            resultValue.className = 'result-value';
+            
+            if (adjustment > 0) {
+                resultValue.classList.add('positive');
+            } else if (adjustment < 0) {
+                resultValue.classList.add('negative');
+            } else {
+                resultValue.classList.add('zero');
+            }
+            
+            // 计算说明
+            explanationList.innerHTML = `
+                <li>实际需要总量 = 已出库(${shipped}) + 需出库(${toShip}) = <strong>${requiredTotal}</strong></li>
+                <li>计划调整量 = 实际需要总量 - 原计划(${planned})</li>
+                <li>调整后计划量：<strong>${planned + adjustment}</strong></li>
+            `;
+            
+            // 操作建议
+            let suggestionText = '';
+            if (adjustment > 0) {
+                suggestionText = `计划量需要 <strong>增加 ${adjustment}</strong> 才能完成出库`;
+            } else if (adjustment < 0) {
+                suggestionText = `计划量可以 <strong>减少 ${Math.abs(adjustment)}</strong>`;
+            } else {
+                suggestionText = `计划量<strong>无需调整</strong>`;
+            }
+            suggestion.innerHTML = `<p><strong>操作建议：</strong>${suggestionText}</p>`;
+            
+            // 显示结果
+            resultDiv.classList.add('show');
+            
+            // 滚动到结果
+            setTimeout(() => {
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+        
+        // 表单提交事件
+        document.getElementById('calculatorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculate();
+        });
+        
+        // 输入框回车键支持
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const inputs = Array.from(document.querySelectorAll('input[type="number"]'));
+                    const currentIndex = inputs.indexOf(this);
+                    if (currentIndex < inputs.length - 1) {
+                        inputs[currentIndex + 1].focus();
+                    } else {
+                        calculate();
+                    }
+                }
+            });
+        });
+        
+        // 页面加载时加载历史记录
+        window.addEventListener('load', function() {
+            loadHistory();
+            document.getElementById('planned').focus();
+        });
+        
+        // 5+ App 环境支持
+        if (typeof plus !== 'undefined') {
+            document.addEventListener('plusready', function() {
+                console.log('5+ App 环境已就绪');
+                plus.navigator.setStatusBarStyle('light');
+            });
+        }
+    </script>
+</body>
+</html>
+
